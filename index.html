@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RespirApp</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at center, #0e0e0e, #1a1a1a);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2rem;
+    }
+
+    button {
+      background-color: #2e8b57;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      margin: 10px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #3da66b;
+    }
+
+    #backBtn {
+      display: none;
+      background-color: #444;
+    }
+
+    canvas {
+      display: none;
+      margin-top: 20px;
+      background: #111;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>RespirApp 🌬️</h1>
+
+  <div id="menu">
+    <button onclick="startMode(2)">Modo 2 tiempos</button>
+    <button onclick="startMode(3)">Modo 3 tiempos</button>
+    <button onclick="startMode(4)">Modo 4 tiempos</button>
+    <button onclick="startChallenge()">Desafío diario 🌟</button>
+  </div>
+
+  <button id="backBtn" onclick="goBack()">⬅ Volver</button>
+
+  <canvas id="canvas" width="300" height="300"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const menu = document.getElementById("menu");
+    const backBtn = document.getElementById("backBtn");
+
+    let mode = 0;
+    let phase = 0;
+    let lastTime = 0;
+    let phaseDuration = 2000; // ms por fase
+    let points = [];
+
+    function startMode(n) {
+      mode = n;
+      menu.style.display = "none";
+      backBtn.style.display = "block";
+      canvas.style.display = "block";
+      setupShape(n);
+      requestAnimationFrame(animate);
+    }
+
+    function setupShape(n) {
+      const size = 200;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      points = [];
+      for (let i = 0; i < n; i++) {
+        const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+        points.push({
+          x: cx + size * Math.cos(angle) / 2,
+          y: cy + size * Math.sin(angle) / 2
+        });
+      }
+    }
+
+    function animate(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const elapsed = timestamp - lastTime;
+
+      if (elapsed > phaseDuration) {
+        phase = (phase + 1) % points.length;
+        lastTime = timestamp;
+
+        // vibrar en celulares
+        if ("vibrate" in navigator) navigator.vibrate(150);
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawShape();
+      drawBall(phase);
+
+      requestAnimationFrame(animate);
+    }
+
+    function drawShape() {
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = "#3da66b";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function drawBall(index) {
+      const p = points[index];
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+      ctx.fillStyle = "#00ff99";
+      ctx.fill();
+    }
+
+    function goBack() {
+      mode = 0;
+      menu.style.display = "block";
+      backBtn.style.display = "none";
+      canvas.style.display = "none";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      lastTime = 0;
+      phase = 0;
+    }
+
+    function startChallenge() {
+      alert("🎯 Pronto podrás hacer desafíos diarios y ganar logros!");
+    }
+  </script>
+</body>
+</html>
